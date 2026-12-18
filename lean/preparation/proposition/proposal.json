@@ -1,0 +1,118 @@
+{
+  "clauses": [
+    {
+      "excerpt": "For each positive integer $n$, sample uniformly from all black-and-white colorings of an $n\\times n$ grid.",
+      "id": "boards",
+      "lean_fragment": "abbrev LewisWon43Cell (n : ℕ) := Fin n × Fin n",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "A word is a maximal contiguous white run in a row or column.",
+      "id": "words",
+      "lean_fragment": "def LewisWon43SameAcross {n : ℕ} (W : Finset (LewisWon43Cell n))\n    (c d : LewisWon43Cell n) : Prop :=\n  c.1 = d.1 ∧ ∀ j : Fin n, min c.2 d.2 ≤ j → j ≤ max c.2 d.2 → (c.1, j) ∈ W\n\ndef LewisWon43SameDown {n : ℕ} (W : Finset (LewisWon43Cell n))\n    (c d : LewisWon43Cell n) : Prop :=\n  c.2 = d.2 ∧ ∀ i : Fin n, min c.1 d.1 ≤ i → i ≤ max c.1 d.1 → (i, c.2) ∈ W",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "A complete rook placement is a subset of the white cells that meets each horizontal and each vertical word exactly once.",
+      "id": "complete-placement",
+      "lean_fragment": "def LewisWon43IsComplete {n : ℕ} (W R : Finset (LewisWon43Cell n)) : Prop :=\n  R ⊆ W ∧\n  ∀ c ∈ W,\n    (∃! d : LewisWon43Cell n, d ∈ R ∧ LewisWon43SameAcross W c d) ∧\n    (∃! d : LewisWon43Cell n, d ∈ R ∧ LewisWon43SameDown W c d)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Let $A_n$ be the number of grids that admit a complete rook placement. Each such grid contributes one to the count.",
+      "id": "admitting-count",
+      "lean_fragment": "noncomputable def LewisWon43AdmittingCount (n : ℕ) : ℕ := by\n  classical\n  exact ((Finset.univ : Finset (LewisWon43Cell n)).powerset.filter\n    (fun W => ∃ R : Finset (LewisWon43Cell n), LewisWon43IsComplete W R)).card",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The unconditional fraction is $p_n=A_n/2^{n^2}$.",
+      "id": "unconditional-fraction",
+      "lean_fragment": "noncomputable def LewisWon43AdmittingFraction (n : ℕ) : ℝ :=\n  (LewisWon43AdmittingCount n : ℝ) / (2 : ℝ) ^ (n * n)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "= \\log 2-\\sup_{k\\ge 1}\\frac{\\log A_k}{(k+1)^2},",
+      "id": "rate-formula",
+      "lean_fragment": "c = Real.log 2 -\n      sSup {x : ℝ | ∃ k : ℕ, 0 < k ∧\n        x = Real.log (LewisWon43AdmittingCount k : ℝ) / ((k : ℝ) + 1) ^ (2 : ℕ)}",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "0<\\frac{-\\log(255/256)}{12}\\le c\\le \\frac{\\log 2}{2}.",
+      "id": "rate-bounds",
+      "lean_fragment": "(-Real.log (255 / 256 : ℝ)) / 12 ≤ c ∧\n    c ≤ Real.log 2 / 2",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Equivalently, $p_n=\\exp(-c n^2+o(n^2))$.",
+      "id": "asymptotic-limit",
+      "lean_fragment": "Filter.Tendsto\n      (fun n : ℕ => (-Real.log (LewisWon43AdmittingFraction n)) / (n : ℝ) ^ (2 : ℕ))\n      Filter.atTop (nhds c)",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "written-result",
+  "producer_operation": "site-publication-a0820585d726dbd29590ceb1fc94586ce5da3181",
+  "reading": {
+    "en": {
+      "contribution": "For a square grid whose cells are colored independently with equal chances of black and white, the chance of a complete rook placement decays exponentially in the number of cells. The result characterizes the decay rate using exact counts on finite grids and gives a positive lower bound and a finite upper bound for that rate.",
+      "credit": "Joel Brewster Lewis and Robert Won posed the asymptotic question in their paper on crossword rook placements. The separate written proof cited with this entry establishes the result.",
+      "motivation": "Black cells separate crossword words. A complete rook placement has to put one rook in each across and down word. How quickly does the chance of such a placement fall as a randomly colored square grid grows?",
+      "statement": "Let $A_n$ be the number of grids that admit a complete rook placement. Each such grid contributes one to the count. The unconditional fraction is $p_n=A_n/2^{n^2}$. With natural logarithms, there is a constant $c$ such that\n$$\n\\lim_{n\\to\\infty}\\frac{-\\log p_n}{n^2}\n= c\n= \\log 2-\\sup_{k\\ge 1}\\frac{\\log A_k}{(k+1)^2},\n\\qquad\n0<\\frac{-\\log(255/256)}{12}\\le c\\le \\frac{\\log 2}{2}.\n$$\nEquivalently, $p_n=\\exp(-c n^2+o(n^2))$.\n\nThis answers the second sentence of Question 4.3. The exact finite-fraction question and the expected-number question are separate. The paper also discusses conditioning on a prescribed number or density of black cells. Its examples with equal numbers of horizontal and vertical words use another conditioned sample.",
+      "title": "Exponential decay in the fraction of crossword grids admitting a complete rook placement"
+    },
+    "zh": {
+      "contribution": "在正方形网格中，每个格子独立着色，涂成黑色或白色的概率相同。网格允许完整摆放车的概率随格子总数呈指数衰减。这个结果用有限网格的精确计数刻画衰减速率，并给出一个正的下界和一个有限的上界。",
+      "credit": "Joel Brewster Lewis 和 Robert Won 在关于填字网格车摆放的论文中提出了这个渐近问题。本条目另行引用的书面证明给出了这一结果。",
+      "motivation": "黑格把填字网格中的词隔开。要完整摆放车，每个横向词和纵向词都必须恰好有一辆车。随机着色的正方形网格越来越大时，能这样摆放车的概率下降得有多快？",
+      "statement": "设 $A_n$ 为至少存在一种完整放车方案的网格数，每个符合条件的网格计一次。无条件比例为 $p_n=A_n/2^{n^2}$。取自然对数，则存在常数 $c$ 满足\n$$\n\\lim_{n\\to\\infty}\\frac{-\\log p_n}{n^2}\n= c\n= \\log 2-\\sup_{k\\ge 1}\\frac{\\log A_k}{(k+1)^2},\n\\qquad\n0<\\frac{-\\log(255/256)}{12}\\le c\\le \\frac{\\log 2}{2}.\n$$\n等价地，$p_n=\\exp(-c n^2+o(n^2))$。\n\n这一结论回答问题 4.3 的第二句。有限尺寸下的精确比例与放车方案数的期望值是另外两个问题。原文还单独讨论给定黑格数或黑格密度后的条件问题。原文中横纵词段数相等的例子采用了另一种条件抽样。",
+      "title": "填字网格可完整放车的比例呈指数衰减"
+    }
+  },
+  "repository": "lean4human/L4H-20261218-030715-35FB-ExponentialDecayForGridsWithCompleteRookPlacements",
+  "review_scope": {
+    "boundary_cases": "At n = 0 the unique coloring is empty and the empty placement realizes it, so the count and probability are both one. The area-normalized Lean term has its totalized value zero there, and convergence at infinity uses the positive tail. At n = 1 both colorings admit placements. Empty white sets and singleton runs at positive sizes follow the same definitions.",
+    "correspondence": {
+      "conclusion": "There is an exact limit of the negative natural logarithm of the admission probability divided by the number of cells. It is log 2 minus the supremum of the logarithmic counts with padded square area normalization. The limit lies between −log(255/256)/12 and log 2/2, and the lower constant is strictly positive.",
+      "correspondence": "The cell product, white-set powerset, two inclusive interval predicates, unique-existence placement condition, and real-valued division encode the frozen manuscript's definitions. The positive natural index set, real logarithm and supremum, two inequalities and convergence in the neighborhood filter encode its complete rate claim.",
+      "definitions": "A board is a white-cell subset of a square cell universe. A word is a maximal contiguous white run in one row or column. A complete placement is a white-cell subset with exactly one rook in every word in both directions. The count uses existence of a placement and assigns unit weight to each successful board.",
+      "hypotheses": "The sampling model uses all binary colorings at each positive integer side length with the same probability per coloring. Independent fair coloring gives the same law. The target imposes no symmetry, connectedness, minimum length, black-cell count or equality-of-word-count restriction.",
+      "reviewer": "site-review-tWN7ZH669yHkRX4r3q7aUETNO7dcixx4zJzr9oTkxD8",
+      "scope": "The exact finite-count problem, expected placement count and probabilities under conditioning are separate parts or variants of Question 4.3. The written-proof citation identifies the complete local argument by its exact title and role. https://github.com/lean4human/problems-problems/issues/64#issuecomment-7828622744",
+      "source_statement": "The paper asks how the fraction of square grids admitting a rook placement behaves asymptotically. The exact source is Joel Brewster Lewis and Robert Won, Non-Attacking Rook Placements on Crossword Grids, arXiv:2609.03081v1, Section 4.3, Question 4.3, second sentence, printed page 22. https://arxiv.org/pdf/2609.03081v1#page=22"
+    },
+    "dependencies": "The target imports Mathlib for finite sets, finite indices, real logarithms, supremum and limits. The written proof uses independent fair bits, explicit injections using black separators and elementary limits. Its two-sided conclusion uses the exact counts as defined and can be derived directly without evaluating them by a recurrence.",
+    "domains": "Board side lengths and counts are natural numbers. Fin n × Fin n indexes the cells. Subsets are finite sets. The fraction, logarithms, supremum and rate are real. The limit uses natural side lengths tending to infinity, and the supremum ranges over positive natural side lengths.",
+    "nonvacuity": "The all-black board witnesses a positive count at every size. The total number of colorings bounds the count above, so the positive-size logarithms are finite and the normalized count terms form a nonempty real set bounded above by log 2. The checkerboard and isolated-pattern estimates give a finite positive decay rate.",
+    "preparer": "site-publication-a0820585d726dbd29590ceb1fc94586ce5da3181",
+    "reviewer": "site-review-tWN7ZH669yHkRX4r3q7aUETNO7dcixx4zJzr9oTkxD8",
+    "source_sha256": "30294062656040b7c9002aecfcc407f09ad7431044c2bdffd5799e117eec3787",
+    "target_digest": "d4f8002bc142a84ed34eb0034777a9ca7cc9f31f7d863d84007142070df9636d"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Joel Brewster Lewis",
+      "Robert Won"
+    ],
+    "locator": "arXiv:2609.03081v1, Section 4.3, Question 4.3, second sentence (p. 22)",
+    "path": "README.md",
+    "prior_credit": "Joel Brewster Lewis and Robert Won posed the asymptotic question. The exact rate formula and its bounds are established in the cited complete written proof, Exponential decay for random crossword grids with a complete rook placement. The board, placement, and count definitions come from the public Lean target for the first clause.",
+    "revision": "a0820585d726dbd29590ceb1fc94586ce5da3181",
+    "sha256": "30294062656040b7c9002aecfcc407f09ad7431044c2bdffd5799e117eec3787"
+  },
+  "source_digest": "30294062656040b7c9002aecfcc407f09ad7431044c2bdffd5799e117eec3787",
+  "sources": {
+    "README.md": {
+      "sha256": "30294062656040b7c9002aecfcc407f09ad7431044c2bdffd5799e117eec3787"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\nabbrev LewisWon43Cell (n : ℕ) := Fin n × Fin n\n\ndef LewisWon43SameAcross {n : ℕ} (W : Finset (LewisWon43Cell n))\n    (c d : LewisWon43Cell n) : Prop :=\n  c.1 = d.1 ∧ ∀ j : Fin n, min c.2 d.2 ≤ j → j ≤ max c.2 d.2 → (c.1, j) ∈ W\n\ndef LewisWon43SameDown {n : ℕ} (W : Finset (LewisWon43Cell n))\n    (c d : LewisWon43Cell n) : Prop :=\n  c.2 = d.2 ∧ ∀ i : Fin n, min c.1 d.1 ≤ i → i ≤ max c.1 d.1 → (i, c.2) ∈ W\n\n/-- Each maximal horizontal and vertical white run contains exactly one rook. -/\ndef LewisWon43IsComplete {n : ℕ} (W R : Finset (LewisWon43Cell n)) : Prop :=\n  R ⊆ W ∧\n  ∀ c ∈ W,\n    (∃! d : LewisWon43Cell n, d ∈ R ∧ LewisWon43SameAcross W c d) ∧\n    (∃! d : LewisWon43Cell n, d ∈ R ∧ LewisWon43SameDown W c d)\n\n/-- The numerator obtained by counting successful boards in the uniform sample space. -/\nnoncomputable def LewisWon43AdmittingCount (n : ℕ) : ℕ := by\n  classical\n  exact ((Finset.univ : Finset (LewisWon43Cell n)).powerset.filter\n    (fun W => ∃ R : Finset (LewisWon43Cell n), LewisWon43IsComplete W R)).card\n\nnoncomputable def LewisWon43AdmittingFraction (n : ℕ) : ℝ :=\n  (LewisWon43AdmittingCount n : ℝ) / (2 : ℝ) ^ (n * n)\n\n/-- Lewis–Won Question 4.3, asymptotic clause, for the uniform sample of all square grids. -/\ndef wishpool_target_prop : Prop :=\n  ∃ c : ℝ,\n    c = Real.log 2 -\n      sSup {x : ℝ | ∃ k : ℕ, 0 < k ∧\n        x = Real.log (LewisWon43AdmittingCount k : ℝ) / ((k : ℝ) + 1) ^ (2 : ℕ)} ∧\n    (-Real.log (255 / 256 : ℝ)) / 12 ≤ c ∧\n    c ≤ Real.log 2 / 2 ∧\n    Filter.Tendsto\n      (fun n : ℕ => (-Real.log (LewisWon43AdmittingFraction n)) / (n : ℝ) ^ (2 : ℕ))\n      Filter.atTop (nhds c)\n",
+    "state": "preparing",
+    "target_digest": "d4f8002bc142a84ed34eb0034777a9ca7cc9f31f7d863d84007142070df9636d"
+  },
+  "target_id": "proposition"
+}
