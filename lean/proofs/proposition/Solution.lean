@@ -188,12 +188,14 @@ theorem checkerboard_count (n : ℕ) :
     · exact ⟨0, hz⟩
     · exact ⟨1, by omega⟩
   obtain ⟨p, hp⟩ := hhalf
-  let S := U.filter fun c => cellParity c = p
+  let S : Finset (LewisWon43Cell n) := U.filter fun c => cellParity c = p
   have hsub : S.powerset ⊆ admittingBoards n := by
     intro W hW
-    refine mem_admittingBoards.mpr ⟨W, complete_of_constant_parity ?_⟩
+    refine mem_admittingBoards.mpr ⟨W, complete_of_constant_parity (p := p) ?_⟩
     intro c hc
-    exact (Finset.mem_filter.mp (Finset.mem_powerset.mp hW hc)).2
+    have hcS : c ∈ U.filter (fun d : LewisWon43Cell n => cellParity d = p) :=
+      Finset.mem_powerset.mp hW hc
+    exact (Finset.mem_filter.mp hcS).2
   have hcard := Finset.card_le_card hsub
   rw [Finset.card_powerset, card_admittingBoards] at hcard
   exact (Nat.pow_le_pow_right (by decide : 0 < 2) hp).trans hcard
@@ -213,7 +215,7 @@ private theorem card_avoiding_bits {C T P : Type*} [Fintype C] [Fintype T] [Fint
   classical
   let Allowed := { p : P → Bool // p ≠ bad }
   let Outside := { c : C // c ∉ Set.range e }
-  let encode : (↑boards : Type*) → (T → Allowed) × (Outside → Bool) :=
+  let encode : ↥boards → (T → Allowed) × (Outside → Bool) :=
     fun W => (fun t => ⟨fun p => cellBit W.val (e (t, p)), hAvoid W.val W.property t⟩,
       fun c => cellBit W.val c.val)
   have hinj : Function.Injective encode := by
@@ -229,15 +231,16 @@ private theorem card_avoiding_bits {C T P : Type*} [Fintype C] [Fintype T] [Fint
     exact Iff.of_eq (by simpa only [cellBit, decide_eq_true_eq] using ht)
   have hAllowed : Fintype.card Allowed = 2 ^ Fintype.card P - 1 := by
     change Fintype.card { p : P → Bool // ¬ p = bad } = _
-    rw [Fintype.card_subtype_compl, Fintype.card_subtype_eq, Fintype.card_fun,
-      Fintype.card_bool]
-  have hInside : Fintype.card (Set.range e) = Fintype.card T * Fintype.card P :=
+    rw [Fintype.card_subtype_compl (fun p : P → Bool => p = bad),
+      Fintype.card_subtype_eq bad, Fintype.card_fun, Fintype.card_bool]
+  have hInside : Fintype.card { c : C // c ∈ Set.range e } =
+      Fintype.card T * Fintype.card P :=
     (Fintype.card_congr (Equiv.ofInjective e e.injective)).symm.trans
       (Fintype.card_prod T P)
   have hOutside : Fintype.card Outside =
       Fintype.card C - Fintype.card T * Fintype.card P := by
     change Fintype.card { c : C // ¬ c ∈ Set.range e } = _
-    rw [Fintype.card_subtype_compl, hInside]
+    rw [Fintype.card_subtype_compl (fun c : C => c ∈ Set.range e), hInside]
   simpa only [Fintype.card_coe, Fintype.card_prod, Fintype.card_fun, hAllowed,
     hOutside, Fintype.card_bool] using Fintype.card_le_of_injective encode hinj
 
@@ -307,10 +310,16 @@ private theorem avoids_tilePatch {n : ℕ} {W R : Finset (LewisWon43Cell n)}
     omega
   have hw₁ : (tileRow t 1, tileCol t 1) ∈ W := white 1 (by decide)
   have hw₂ : (tileRow t 1, tileCol t 2) ∈ W := white 2 (by decide)
-  have hb₁ : (tileRow t 0, tileCol t 1) ∉ W := black 4 (by decide)
-  have hb₂ : (tileRow t 2, tileCol t 1) ∉ W := black 6 (by decide)
-  have hb₃ : (tileRow t 0, tileCol t 2) ∉ W := black 5 (by decide)
-  have hb₄ : (tileRow t 2, tileCol t 2) ∉ W := black 7 (by decide)
+  have blackAt (p : Fin 8) (i : Fin 3) (j : Fin 4)
+      (hi : patchRow p = i) (hj : patchCol p = j)
+      (hp : forbiddenBits p = false) : (tileRow t i, tileCol t j) ∉ W := by
+    have hb := black p hp
+    change (tileRow t (patchRow p), tileCol t (patchCol p)) ∉ W at hb
+    rwa [hi, hj] at hb
+  have hb₁ := blackAt 4 0 1 (by decide) (by decide) (by decide)
+  have hb₂ := blackAt 6 2 1 (by decide) (by decide) (by decide)
+  have hb₃ := blackAt 5 0 2 (by decide) (by decide) (by decide)
+  have hb₄ := blackAt 7 2 2 (by decide) (by decide) (by decide)
   exact isolated_pair_obstruction hu hv hj hw₁ hw₂ hb₁ hb₂ hb₃ hb₄ h
 
 theorem tile_patch_fits (n : ℕ) : ((n / 3) * (n / 4)) * 8 ≤ n * n := by
@@ -575,9 +584,11 @@ theorem square_packing_count (n k : ℕ) :
     ext c
     calc
       c ∈ (F b).val ↔ squarePlace b c ∈ assembled (fun a => (F a).val) :=
-        mem_place_assembled.symm
+        (mem_place_assembled (n := n) (k := k) (W := fun a => (F a).val)
+          (b := b) (c := c)).symm
       _ ↔ squarePlace b c ∈ assembled (fun a => (G a).val) := by rw [he]
-      _ ↔ c ∈ (G b).val := mem_place_assembled
+      _ ↔ c ∈ (G b).val :=
+        mem_place_assembled (n := n) (k := k) (W := fun a => (G a).val) (b := b) (c := c)
   simpa only [Fintype.card_fun, Fintype.card_coe, Fintype.card_prod, Fintype.card_fin,
     SquareTile, SquareIndex, card_admittingBoards, pow_two] using Fintype.card_le_of_injective encode hinj
 
