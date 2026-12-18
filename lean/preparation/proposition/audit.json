@@ -1,0 +1,109 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "The empty cell product at side length zero has one white subset. At side length one the cell product has one element and thus two white subsets.",
+      "clause": "boards",
+      "conclusion": "The cell universe has n times n elements. Its powerset gives the sample space of size 2^(n²) at each side length.",
+      "definitions": "In Fin n × Fin n the first coordinate is the row and the second is the column. A white subset specifies white cells by membership and black cells by complement.",
+      "dependencies": "The board correspondence uses the finite product and powerset of the whole cell universe. Section 2 of the paper supplies the black-and-white board convention.",
+      "hypotheses": "The square shape fixes both coordinate ranges. The powerset ranges over all white sets, including disconnected grids, without additional filters on the colors.",
+      "nonvacuity": "The full and empty white subsets are permitted, demonstrating that all-white and all-black grids both occur in the sample space.",
+      "quantifiers": "Every natural side length has a cell type of two finite coordinates, and each color assignment at a fixed size corresponds to exactly one white subset.",
+      "scope_and_credit": "The frozen manuscript uses the unrestricted square specialization of the black-and-white grids introduced by Lewis and Won in Section 2.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "A single white cell is related to itself in both directions. A run may meet a board edge because the interval condition stays within the finite coordinate range.",
+      "clause": "words",
+      "conclusion": "Every white cell lies in one maximal run in each direction. The two predicates express precisely membership in a common run in the appropriate direction.",
+      "definitions": "Equal row coordinates and an all-white interval mean the endpoints belong to the same maximal horizontal white run. Equal column coordinates give the corresponding vertical characterization.",
+      "dependencies": "The equivalence uses the total order on Fin n and the fact that extending a contiguous white interval to a maximal one is possible on a finite row or column.",
+      "hypotheses": "Only white cells can lie in a tested interval. The finite coordinate range supplies the board boundary, and a black cell inside the interval separates the endpoints.",
+      "nonvacuity": "A row of two adjacent white cells has one across word through both. If a black cell lies between two white cells, their across predicates fail despite row equality.",
+      "quantifiers": "Each interval test quantifies over all finite indices between the endpoints, including both endpoints and allowing either endpoint order.",
+      "scope_and_credit": "The interval implementation agrees with the across and down word definitions in Section 2 of Lewis and Won's paper, including words of length one.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The all-black grid has no words and admits exactly the empty placement. An isolated white cell forces its own rook through both singleton words.",
+      "clause": "complete-placement",
+      "conclusion": "Taking a reference cell in each nonempty word yields exactly one rook there. Conversely, one rook per word yields both unique witnesses for every white cell in the target.",
+      "definitions": "The inclusion R ⊆ W places rooks on white cells. The interval predicates then identify all candidate rook cells in the across or down word containing the reference cell.",
+      "dependencies": "The equivalence relies on the two all-white interval predicates and on each maximal word having at least one reference cell.",
+      "hypotheses": "Completeness imposes the exact-one requirement in both directions simultaneously. Equal numbers of words follow from a complete placement and play no role as a sampling restriction.",
+      "nonvacuity": "The one-cell white board is admitted. A board with only two horizontally adjacent white cells fails because its two down words force two rooks into the same across word.",
+      "quantifiers": "For every white cell, the two separate unique-existence requirements each choose a rook in the cell's word in that direction.",
+      "scope_and_credit": "Section 2 of Lewis and Won defines complete non-attacking placement and specifies that its later use of rook placement means complete placement.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At size zero the all-black case contributes one. For a positive all-white board any permutation placement witnesses admission, and the board still contributes one.",
+      "clause": "admitting-count",
+      "conclusion": "The resulting natural number is A_n for all positive n. A board with several valid rook placements still supplies only one element to the filtered set.",
+      "definitions": "The powerset has one element per coloring. Filtering by an existential proposition and taking its cardinality counts each admitted coloring once.",
+      "dependencies": "The count uses the unrestricted powerset and the complete-placement predicate. The classical finite filter makes the definition without asserting an implemented enumeration algorithm.",
+      "hypotheses": "The test accepts the board whenever a complete placement exists, regardless of the number of witnesses or the number of black cells.",
+      "nonvacuity": "The all-black coloring belongs to the filtered set at every size. A board containing only a horizontal white domino fails for any side length at least two.",
+      "quantifiers": "For each natural side length the filter tests every white set for the existence of some finite rook set satisfying completeness.",
+      "scope_and_credit": "Lewis and Won distinguish the fraction of successful boards from the expected number of placements. This count is the numerator for the fraction used in the asymptotic question.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Sizes zero and one have probability one. The paper's Section 4.3 examples give 12/16 at size two and 209/512 at size three for this law.",
+      "clause": "unconditional-fraction",
+      "conclusion": "The proportion is a real probability in the interval (0, 1]. The denominator varies with exact board area and counts all possible outcomes at that size.",
+      "definitions": "Each coloring has probability 2^(−n²) under fair independent cell choices. The ratio of the admitted count to 2^(n²) is its exact probability under the uniform law.",
+      "dependencies": "The product cell cardinality, finite powerset cardinality and fair independent coloring law justify the fraction. Admission depends on the existence test for each board.",
+      "hypotheses": "All binary colorings enter the denominator. Symmetry, connectedness, word length, black-cell count and word-count equality impose no conditioning.",
+      "nonvacuity": "The all-black board ensures positivity for the logarithm, and the upper bound on the count by the powerset cardinality gives a probability at most one.",
+      "quantifiers": "The denominator uses the exact number of cells at each natural size. For every positive side length this defines the paper's probability on all binary square grids.",
+      "scope_and_credit": "The paper gives conditional examples among boards with equal across and down word counts. The asymptotic question uses the whole sample, and fixed black-cell density is a separate variant.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "For m ≥ 1 the occupied side length is m(k+1)−1 ≤ n. When m = 0 the all-black grid witnesses the zero-tile bound. The index k = 0 is excluded in both the manuscript and target.",
+      "clause": "rate-formula",
+      "conclusion": "For m = floor((n+1)/(k+1)), inserting m² independently chosen admitted k-squares gives an injection and A_n ≥ A_k^(m²). Hence liminf log A_n/n² ≥ log A_k/(k+1)² for each k. With H their supremum, log A_n/(n+1)² ≤ H for positive n gives limsup log A_n/n² ≤ H. Substituting the fraction gives c = log 2 − H.",
+      "definitions": "Real.log is the natural logarithm. The numerator in each supremum term is log A_k and the denominator is the square of the real value k + 1.",
+      "dependencies": "Full black separators prevent words from crossing tile boundaries. Outside cells are black, and the board recovers each tile, giving admission and injectivity. The two limit inequalities use elementary real analysis.",
+      "hypotheses": "Each k has at least the all-black board and at most 2^(k²) admitted boards. Thus the logarithms are well-defined and the terms form a nonempty bounded set.",
+      "nonvacuity": "The k = 1 term exists and A_1 = 2. Also 0 ≤ log A_k/(k+1)² ≤ log 2 for all k ≥ 1, which makes the real supremum meaningful.",
+      "quantifiers": "The supremum ranges over the values indexed by positive natural k, and the statement chooses a single real rate for all limiting sizes.",
+      "scope_and_credit": "The independently cited written proof derives the exact supremum characterization. The original paper supplies the question and board conventions. https://github.com/lean4human/problems-problems/issues/64#issuecomment-7828622744",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "For a size with no full three-by-four tile the avoidance bound is p_n ≤ 1. The checkerboard estimate includes the odd-area rounding and applies at size one.",
+      "clause": "rate-bounds",
+      "conclusion": "Avoidance gives p_n ≤ (255/256)^(floor(n/3) floor(n/4)), and the checkerboard gives p_n ≥ 2^(−floor(n²/2)). Taking negative logs and dividing by n² yields the two target bounds in the limit. The lower bound is strictly positive since 0 < 255/256 < 1, so the displayed Lean inequalities imply the manuscript's positivity claim.",
+      "definitions": "Prescribing two white and six black cells makes a forbidden pattern with probability 1/256. Disjoint three-by-four tiles supply floor(n/3) floor(n/4) independent tests.",
+      "dependencies": "The tile argument uses exactly the eight specified cells and independent coloring. The integer floor ratios tend to the constants giving the denominators 12 and 2 in the rate bounds.",
+      "hypotheses": "The two white cells are a whole across word and singleton down words because all their external side neighbors are black. The fair independent sample gives independence across tiles. A fixed checkerboard class contains ceil(n²/2) cells that can be colored freely with the complement black.",
+      "nonvacuity": "The checkerboard construction gives many admitted boards and a finite upper rate bound. The isolated domino forces failure regardless of every unspecified cell, giving a genuinely positive lower rate bound.",
+      "quantifiers": "Both inequalities apply to the same real c. The written argument starts with probability bounds valid at every positive size and passes to the limit.",
+      "scope_and_credit": "Both estimates are proved in the separately cited written argument for the uniform unconditioned grid. https://github.com/lean4human/problems-problems/issues/64#issuecomment-7828622744",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Lean's totalized division gives zero for the area-normalized expression at size zero. The real convergence at natural atTop is insensitive to that initial term.",
+      "clause": "asymptotic-limit",
+      "conclusion": "The count limit from tiling and log p_n = log A_n − n² log 2 give convergence of −log p_n/n² to c. For positive p_n this is equivalent to log p_n = −c n² + o(n²) and to the manuscript's exponential statement.",
+      "definitions": "The sequence takes the negative real natural logarithm of the unconditional probability and divides by squared side length. The neighborhood filter at c expresses real convergence.",
+      "dependencies": "This conclusion uses the admission fraction, existence of the logarithmic count limit and elementary log and exponential identities. It assumes neither a known finite-count recurrence nor a numerical estimate for the supremum.",
+      "hypotheses": "Every positive size has nonzero probability, so the logarithmic identity and inversion by the exponential are valid throughout the positive tail.",
+      "nonvacuity": "The all-black grid keeps every logarithm on the positive tail mathematically defined, and the isolated-domino bound ensures that the decay rate is strictly positive.",
+      "quantifiers": "The same real c satisfying the equality and bounds is the limit over all natural side lengths tending to infinity.",
+      "scope_and_credit": "This establishes the second sentence of Question 4.3 for the unconditional sample. The complete written proof provides the limit and its equivalent exponential form. https://github.com/lean4human/problems-problems/issues/64#issuecomment-7828622744",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "861258dec2e978067ec051a1aa6f1ac9b7605870f797b5bed52c2c8cc923c222",
+  "repository": "lean4human/L4H-20261218-030715-35FB-ExponentialDecayForGridsWithCompleteRookPlacements",
+  "reviewer_operation": "site-review-tWN7ZH669yHkRX4r3q7aUETNO7dcixx4zJzr9oTkxD8",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "The local context records awaiting_review at revision 1. The manuscript and target blob URLs both use source revision a0820585d726dbd29590ceb1fc94586ce5da3181 in the same 35FB repository and name the expected README.md and lean/targets/proposition/Target.lean. The SHA-256 computed over the local Target.lean bytes is d4f8002bc142a84ed34eb0034777a9ca7cc9f31f7d863d84007142070df9636d, matching targetDigest exactly. The administrative reference packet carries the same revision.\n\nThe audit covers the sample space, maximal runs, complete placement predicate, per-board count, unconditional probability, exact rate formula, both rate bounds and the limit on the positive-size tail. Section 2 supplies the definitions. Section 4.3, Question 4.3, second sentence on printed page 22 asks the asymptotic question. The paper separately labels conditioning on black-cell density, and the equal-word-count examples distinguish the conditioned sample from all boards.\n\nThe README names Exponential decay for random crossword grids with a complete rook placement. The administrative references give that exact title the written-proof role and locator Complete written proof, translated as 完整书面证明. The named local written-proof.md has the same title and contains the full argument through both bounds and the exact rate. Its finite counting recurrence link is supplementary. https://github.com/lean4human/problems-problems/issues/64#issuecomment-7828622744\n\nThe paper reference is historical and identifies the proposers, the version-one date 2026-09-02, and the asymptotic clause. The Chinese paper title and locator retain the same meaning and distinguish the second sentence of Question 4.3. The two reading versions describe the same sampling model, rate contribution and credit, with the question attributed to Lewis and Won and its resolution attributed to the separate proof. The citation check used the named local evidence. https://arxiv.org/pdf/2609.03081v1#page=22",
+  "source_digest": "30294062656040b7c9002aecfcc407f09ad7431044c2bdffd5799e117eec3787",
+  "target_id": "proposition"
+}
