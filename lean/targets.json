@@ -9,5 +9,34 @@
   "harness_revision": "4b61356bc65d05ed90cee2f342db5cae1e8c2381",
   "repository": "lean4human/L4H-20261218-030715-35FB-ExponentialDecayForGridsWithCompleteRookPlacements",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "written-result",
+      "state": "preparing",
+      "target_digest": "d4f8002bc142a84ed34eb0034777a9ca7cc9f31f7d863d84007142070df9636d",
+      "source": {
+        "revision": "a0820585d726dbd29590ceb1fc94586ce5da3181",
+        "path": "README.md",
+        "sha256": "30294062656040b7c9002aecfcc407f09ad7431044c2bdffd5799e117eec3787",
+        "authors": [
+          "Joel Brewster Lewis",
+          "Robert Won"
+        ],
+        "locator": "arXiv:2609.03081v1, Section 4.3, Question 4.3, second sentence (p. 22)",
+        "prior_credit": "Joel Brewster Lewis and Robert Won posed the asymptotic question. The exact rate formula and its bounds are established in the cited complete written proof, Exponential decay for random crossword grids with a complete rook placement. The board, placement, and count definitions come from the public Lean target for the first clause."
+      },
+      "reading": {
+        "en": {
+          "statement": "Let $A_n$ be the number of grids that admit a complete rook placement. Each such grid contributes one to the count. The unconditional fraction is $p_n=A_n/2^{n^2}$. With natural logarithms, there is a constant $c$ such that\n$$\n\\lim_{n\\to\\infty}\\frac{-\\log p_n}{n^2}\n= c\n= \\log 2-\\sup_{k\\ge 1}\\frac{\\log A_k}{(k+1)^2},\n\\qquad\n0<\\frac{-\\log(255/256)}{12}\\le c\\le \\frac{\\log 2}{2}.\n$$\nEquivalently, $p_n=\\exp(-c n^2+o(n^2))$.\n\nThis answers the second sentence of Question 4.3. The exact finite-fraction question and the expected-number question are separate. The paper also discusses conditioning on a prescribed number or density of black cells. Its examples with equal numbers of horizontal and vertical words use another conditioned sample.",
+          "title": "Exponential decay in the fraction of crossword grids admitting a complete rook placement",
+          "value": "A formal proof would verify the exponential rate for the uniform sample of all grids, including its characterization by finite counts and its explicit positive bounds."
+        },
+        "zh": {
+          "statement": "设 $A_n$ 为至少存在一种完整放车方案的网格数，每个符合条件的网格计一次。无条件比例为 $p_n=A_n/2^{n^2}$。取自然对数，则存在常数 $c$ 满足\n$$\n\\lim_{n\\to\\infty}\\frac{-\\log p_n}{n^2}\n= c\n= \\log 2-\\sup_{k\\ge 1}\\frac{\\log A_k}{(k+1)^2},\n\\qquad\n0<\\frac{-\\log(255/256)}{12}\\le c\\le \\frac{\\log 2}{2}.\n$$\n等价地，$p_n=\\exp(-c n^2+o(n^2))$。\n\n这一结论回答问题 4.3 的第二句。有限尺寸下的精确比例与放车方案数的期望值是另外两个问题。原文还单独讨论给定黑格数或黑格密度后的条件问题。原文中横纵词段数相等的例子采用了另一种条件抽样。",
+          "title": "填字网格可完整放车的比例呈指数衰减",
+          "value": "形式化证明将核验所有网格上的均匀抽样所得的指数率，包括它由有限计数给出的精确公式和显式的正数上下界。"
+        }
+      }
+    }
+  }
 }
